@@ -1,9 +1,22 @@
-# Distribución de AEGIS
+# AEGIS · Observabilidad de seguridad
 
-[Descargar Windows x64](https://github.com/muirsuelen27-pixel/AEGIS-Downloads/releases/tag/windows-1.0-rc1) · [Página del proyecto](https://aegis-sentinel-web.pages.dev/es/download/)
+AEGIS reúne eventos de autenticación de servidores Linux autorizados y ayuda a revisar señales como intentos fallidos repetidos. Las alertas incluyen información para que una persona investigue lo ocurrido.
 
-AEGIS permite revisar eventos de autenticación de Linux en tu propia infraestructura. Esta edición candidata para Windows incluye el backend y el panel. El archivo INICIO.txt explica el primer acceso por HTTPS.
+**Descarga gratuita para Windows x64 · versión candidata 1.0 RC1**
 
-**macOS** está pendiente de compilación y validación. **Android APK** estará disponible próximamente. Para recibir avisos, entra en Watch → Custom → Releases con tu cuenta de GitHub.
+[Descargar AEGIS](https://github.com/muirsuelen27-pixel/AEGIS-Downloads/releases/tag/windows-1.0-rc1) · [Conocer el proyecto](https://aegis-sentinel-web.pages.dev/es/) · [Compartir comentarios](https://github.com/muirsuelen27-pixel/AEGIS-Downloads/issues)
 
-Este repositorio distribuye artefactos y notas de versión. Los archivos «Source code» que añade GitHub corresponden únicamente a este repositorio de distribución.
+## Primeros pasos
+
+1. Descarga el ZIP y comprueba su SHA-256 usando el archivo de la versión.
+2. Extrae el contenido y sigue las instrucciones de INICIO.txt.
+3. Prueba la importación de eventos o configura una conexión SSH autorizada de solo lectura.
+4. Comparte tus resultados o errores en Issues. Evita incluir claves, contraseñas o registros privados.
+
+El ejecutable aún carece de firma de editor. Android y macOS siguen en preparación. El producto se ejecuta localmente y no bloquea direcciones ni modifica servidores automáticamente.
+
+## Sigue el proyecto
+
+Usa **Watch → Custom → Releases** para recibir avisos de nuevas versiones. Si AEGIS te resulta útil, una estrella ayuda a encontrar el proyecto y una descripción de tu experiencia ayuda a mejorarlo.
+
+Este repositorio distribuye artefactos y notas. El código del producto permanece privado. Los archivos «Source code» generados por GitHub corresponden a este repositorio de distribución.
