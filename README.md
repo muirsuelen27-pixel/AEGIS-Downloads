@@ -19,4 +19,4 @@ El ejecutable aún carece de firma de editor. Android y macOS siguen en preparac
 
 Usa **Watch → Custom → Releases** para recibir avisos de nuevas versiones. Si AEGIS te resulta útil, una estrella ayuda a encontrar el proyecto y una descripción de tu experiencia ayuda a mejorarlo.
 
-Este repositorio distribuye artefactos y notas. El código del producto permanece privado. Los archivos «Source code» generados por GitHub corresponden a este repositorio de distribución.
+Este repositorio distribuye artefactos y notas. El código del producto está disponible bajo MIT en https://github.com/muirsuelen27-pixel/AEGIS-Open. Los archivos «Source code» generados por GitHub corresponden a este repositorio de distribución.
