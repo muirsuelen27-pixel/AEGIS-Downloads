@@ -1,0 +1,73 @@
+name: Android 1.2.0 preview
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/android.yml']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    defaults:
+      run:
+        working-directory: mobile
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: muirsuelen27-pixel/AEGIS-Open
+          ref: 481f42ff1db2f65fe50c8a86ad9efa71cc4ec7fd
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - name: Generate isolated preview
+        run: |
+          node -e "const a=require('./app.json');a.expo.android.package='dev.mathias.aegis.mobile.preview';a.expo.name='AEGIS Preview';require('fs').writeFileSync('app.json',JSON.stringify(a))"
+          npx --no-install expo prebuild --platform android --no-install
+          sed -i '/signingConfig signingConfigs.debug/d' android/app/build.gradle
+          cd android
+          ./gradlew :app:assembleRelease --no-daemon --max-workers=2 -PreactNativeArchitectures=arm64-v8a
+      - name: Sign and verify preview
+        run: |
+          set -eu
+          tools=$(find "$ANDROID_HOME/build-tools" -name apksigner | sort -V | tail -1)
+          export PREVIEW_PASS=$(openssl rand -hex 32)
+          keytool -genkeypair -keystore "$RUNNER_TEMP/preview.p12" -storepass:env PREVIEW_PASS -alias preview -keyalg RSA -keysize 3072 -validity 3650 -dname "CN=AEGIS Preview"
+          apk=AEGIS-1.2.0-preview-arm64.apk
+          "$tools" sign --ks "$RUNNER_TEMP/preview.p12" --ks-pass env:PREVIEW_PASS --out "$apk" android/app/build/outputs/apk/release/app-release-unsigned.apk
+          "$tools" verify --verbose --print-certs "$apk" > certificate.txt
+          "$(dirname "$tools")/aapt" dump badging "$apk" > info.txt
+          grep -F "package: name='dev.mathias.aegis.mobile.preview' versionCode='5' versionName='1.2.0'" info.txt
+          sha256sum "$apk" > SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: |
+            mobile/*.apk
+            mobile/certificate.txt
+            mobile/SHA256SUMS.txt
+  publish:
+    needs: build
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: preview
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          sha256sum --check SHA256SUMS.txt
+          gh release create android-1.2.0-preview --target "$GITHUB_SHA" --prerelease --title "AEGIS Mobile 1.2.0 · Android ARM64" --notes "Vista previa para Android ARM64. Cloud abre el acceso web y el modo local usa tu servidor HTTPS. Firma exclusiva de esta compilación. Las próximas vistas previas pueden requerir desinstalar esta y perder sus datos locales. Verificá SHA256SUMS.txt. https://aegis-sentinel-api.mathias-arayamuir.workers.dev/" *.apk SHA256SUMS.txt certificate.txt
